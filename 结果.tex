@@ -1,0 +1,68 @@
+% !TEX program = xelatex
+\documentclass[11pt]{article}
+\usepackage{ctex}        % 支持中文（需 XeLaTeX 编译）
+\usepackage{booktabs}    % 三线表
+\usepackage{multirow}    % 合并多行
+\usepackage[margin=2cm]{geometry}
+
+\begin{document}
+
+\begin{table}[htbp]
+\centering
+\caption{SH 颜色表示消融实验定量对比（\texttt{dog\_exp3}, $400\times400$, 10k 步）。}
+\begin{tabular}{lrrr}
+\toprule
+指标 & A: SH3 + 16（主干） & B: Latent32 & C: SH0 + 16（效率候选） \\
+\midrule
+留出 PSNR @10k (dB) $\uparrow$ & \textbf{40.009} & 39.733 & 39.170 \\
+留出 SSIM @10k $\uparrow$ & 0.98925 & \textbf{0.99007} & 0.98738 \\
+训练$-$留出 PSNR 差 (dB) $\downarrow$ & 2.920 & 4.293 & \textbf{1.762} \\
+峰值显存 (GiB) $\downarrow$ & 0.746 & 0.784 & \textbf{0.547} \\
+推理速度 (FPS) $\uparrow$ & 302.2 & 246.7 & \textbf{338.1} \\
+高斯参数总量 (M) $\downarrow$ & 14.98 & \textbf{5.42} & 5.97 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{ConvGRU + Log-EV 循环解码器纯 LDR 监督稳定性对比（\texttt{dog\_exp3}, 256px）。}
+\begin{tabular}{lrrrr}
+\toprule
+实验配置 & 留出 PSNR $\uparrow$ & 留出 SSIM $\uparrow$ & 未饱和有效 EV $\downarrow$ & 峰值显存 (GiB) $\downarrow$ \\
+\midrule
+原版 CNN 基线 (3k) & 37.5193 & 0.9861 & -- & 0.2505 \\
+初版 ConvGRU (3k, 阈值 0.85) & 37.0076 & 0.9844 & 0.000811 & 0.3470 \\
+修复 ConvGRU (3k, 阈值 0.90 + Warmup) & 37.0394 & 0.9845 & \textbf{0.000018} & 0.3464 \\
+\midrule
+原版 CNN 基线 (7k) & \textbf{39.1968} & \textbf{0.9896} & -- & \textbf{0.2574} \\
+修复 ConvGRU (7k, 阈值 0.90 + Warmup) & 39.1739 & 0.9895 & 0.000033 & 0.3539 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{严格 7,000 步同预算两阶段（5.5k 基础 + 1.5k 冻结）蒸馏定量对比（256px，5 留出视角均值）。}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llrrrrr}
+\toprule
+场景 & 方法组别 & LDR PSNR $\uparrow$ & LDR SSIM $\uparrow$ & HDR $\mu$-PSNR $\uparrow$ & HDR $\mu$-SSIM $\uparrow$ & 饱和 Log-PSNR $\uparrow$ \\
+\midrule
+\multirow{4}{*}{\texttt{chair\_exp4}} 
+& G1: 无先验 ConvGRU & \textbf{32.0462} & \textbf{0.9414} & 17.2257 & 0.7955 & 16.0683 \\
+& G2: 单步 CNN 蒸馏 & 31.4898 & 0.9327 & 17.2073 & 0.7920 & 16.0662 \\
+& G3: ConvGRU 最终步 & 31.3737 & 0.9318 & \textbf{17.5965} & 0.8013 & \textbf{16.2939} \\
+& G4: ConvGRU 渐进 & 31.5373 & 0.9322 & 17.5738 & \textbf{0.8020} & 16.2828 \\
+\midrule
+\multirow{4}{*}{\texttt{bear\_exp4}} 
+& G1: 无先验 ConvGRU & \textbf{40.5773} & \textbf{0.9873} & \textbf{14.4572} & \textbf{0.8356} & 10.1269 \\
+& G2: 单步 CNN 蒸馏 & 40.2043 & 0.9870 & 14.4569 & 0.8354 & \textbf{10.1270} \\
+& G3: ConvGRU 最终步 & 40.2151 & 0.9869 & 14.4571 & 0.8354 & 10.1269 \\
+& G4: ConvGRU 渐进 & 40.1861 & 0.9867 & 14.4565 & 0.8353 & 10.1269 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\end{document}

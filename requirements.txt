@@ -1,0 +1,11 @@
+# Install a CUDA-compatible PyTorch first; verified versions are in VALIDATION.md.
+torch>=2.2
+gsplat>=1.4,<2
+numpy>=1.24
+scipy>=1.10
+Pillow>=9.1
+plyfile>=1.0
+lpips>=0.1.4
+opencv-python>=4.8
+# Optional, for scripts/summarize_phase2.py figures:
+matplotlib>=3.7
